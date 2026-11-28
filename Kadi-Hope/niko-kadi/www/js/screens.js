@@ -24,11 +24,11 @@ export const GAMES = {
 
 // app colour themes (accent + paper tint) and table colours
 export const THEMES = {
-  parlour: ['Parlour', '#d3a044', '#bdd3d0'],
-  lagoon: ['Lagoon', '#287b77', '#bdd3d0'],
-  savanna: ['Savanna', '#d28a2c', '#bdd3d0'],
-  rosewood: ['Rosewood', '#c4617f', '#bdd3d0'],
-  forest: ['Forest', '#4a9a52', '#bdd3d0'],
+  parlour: ['Parlour', '#d3a044', '#9fb5b2'],
+  lagoon: ['Lagoon', '#287b77', '#9fb5b2'],
+  savanna: ['Savanna', '#d28a2c', '#9fb5b2'],
+  rosewood: ['Rosewood', '#c4617f', '#9fb5b2'],
+  forest: ['Forest', '#4a9a52', '#9fb5b2'],
 };
 const FELTS = {
   parlour: ['Parlour', '#e6dcc4'],
@@ -60,7 +60,7 @@ export function applyTheme() {
   b.classList.toggle('reduce-motion', !!S.reduceMotion);
   configure({ enabled: S.sound, volume: S.volume, haptics: S.haptics });
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = '#b4cbc9';
+  if (m) m.content = '#93aaa8';
 }
 
 const myAvatar = () => playerAvatar(store.get());

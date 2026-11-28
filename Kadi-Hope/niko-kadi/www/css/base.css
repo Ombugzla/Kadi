@@ -22,10 +22,10 @@
 
 /* Light-mode tokens and theme accents are set on <body>. */
 :root {
-  --bg: #b4cbc9;
-  --bg2: #bdd3d0df;
+  --bg: #93aaa8;
+  --bg2: #9fb5b2df;
   --surface: #edf7f5d9;
-  --surface2: #bdd3d0dc;
+  --surface2: #9fb5b2dc;
   --line: #ffffffa8;
   --text: #173d40;
   --ink: #103a3d;
@@ -37,8 +37,8 @@
   --link: #21585a;
   --neutral: #a4b9b2;
   --neutral-d: #819890;
-  --tint: #bdd3d0;      /* paper tint per theme */
-  --halo: #bdd3d0;      /* soft glow behind loose text */
+  --tint: #9fb5b2;      /* paper tint per theme */
+  --halo: #9fb5b2;      /* soft glow behind loose text */
   --nav: #0c4349f0;
   --glass: #e9f5f3d4;   /* name plates, status pills */
   --glass-line: #ffffffc9;
@@ -61,11 +61,11 @@
   color-scheme: light;
 }
 /* themes: accent colour and paper tint */
-body[data-theme="parlour"]  { --accent: #d3a044; --accent-d: #80581e; --tint: #bdd3d0; }
-body[data-theme="lagoon"]   { --accent: #287b77; --accent-d: #1f6260; --tint: #bdd3d0; }
-body[data-theme="savanna"]  { --accent: #d28a2c; --accent-d: #a4651a; --tint: #bdd3d0; }
-body[data-theme="rosewood"] { --accent: #c4617f; --accent-d: #97435f; --tint: #bdd3d0; }
-body[data-theme="forest"]   { --accent: #4a9a52; --accent-d: #347a3c; --tint: #bdd3d0; }
+body[data-theme="parlour"]  { --accent: #d3a044; --accent-d: #80581e; --tint: #9fb5b2; }
+body[data-theme="lagoon"]   { --accent: #287b77; --accent-d: #1f6260; --tint: #9fb5b2; }
+body[data-theme="savanna"]  { --accent: #d28a2c; --accent-d: #a4651a; --tint: #9fb5b2; }
+body[data-theme="rosewood"] { --accent: #c4617f; --accent-d: #97435f; --tint: #9fb5b2; }
+body[data-theme="forest"]   { --accent: #4a9a52; --accent-d: #347a3c; --tint: #9fb5b2; }
 body { --link: var(--accent-d); }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -96,14 +96,14 @@ h1, h2, h3, h4, p { margin: 0; }
 .boot-shape {
   border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
   border-radius: 14px;
-  background: linear-gradient(100deg, #b9cecc, #d0dfdd 45%, #b9cecc 90%);
+  background: linear-gradient(100deg, #a4b9b7, #bcccca 45%, #a4b9b7 90%);
   background-size: 220% 100%;
   animation: boot-shimmer 1s linear infinite;
 }
 .boot-header { height: 64px; }
 .boot-rank { height: 105px; margin-top: 16px; }
-.boot-heading { width: 138px; height: 20px; margin: 24px 0 12px; border: 0; background: #c1d7d5; }
-.boot-game { height: 136px; margin-top: 12px; background: linear-gradient(100deg, #b7cdcb, #d0dfdd 45%, #b7cdcb 90%); background-size: 220% 100%; }
+.boot-heading { width: 138px; height: 20px; margin: 24px 0 12px; border: 0; background: #a8bfbd; }
+.boot-game { height: 136px; margin-top: 12px; background: linear-gradient(100deg, #9fb5b2, #bcccca 45%, #9fb5b2 90%); background-size: 220% 100%; }
 .boot-game + .boot-game { margin-top: 12px; }
 .boot-recent-heading { margin-top: 26px; }
 .boot-recent { height: 94px; margin-top: 12px; }
