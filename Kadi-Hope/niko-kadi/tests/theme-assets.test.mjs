@@ -49,13 +49,13 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   assert.match(styles, /#nav \{\s*display: flex; width: 100%;[^}]*position: absolute;[^}]*bottom: 0;/);
   assert.doesNotMatch(styles, /#nav button\.on::after|#nav button:not\(:last-child\)/);
   assert.match(homeStyles, /#homePage \.game \.go \{[^}]*bottom:\s*8px/);
-  assert.match(icon, /fill="#bfd5d3"/);
+  assert.match(icon, /fill="#b4cbc9"/);
   assert.match(icon, /fill="#2f716d"/);
   assert.match(greenOptions, /#347957/);
   assert.match(greenOptions, /#2f716d/);
   assert.match(greenOptions, /#285f46/);
-  assert.match(manifest, /"background_color":\s*"#bfd5d3"/);
-  assert.match(manifest, /"theme_color":\s*"#bfd5d3"/);
+  assert.match(manifest, /"background_color":\s*"#b4cbc9"/);
+  assert.match(manifest, /"theme_color":\s*"#b4cbc9"/);
   assert.match(screens, /h\.slice\(0, 4\)/);
   assert.match(serviceWorker, /'img\/misty-mountains\.webp'/);
   assert.match(serviceWorker, /'img\/misty-mountains-home\.webp'/);
@@ -65,5 +65,5 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   assert.match(serviceWorker, /'fonts\/crimson-text-bold\.woff'/);
   assert.match(serviceWorker, /'fonts\/crimson-text-semibold\.woff'/);
   assert.match(serviceWorker, /'green-options\.html'/);
-  assert.match(serviceWorker, /niko-kadi-v70/);
+  assert.match(serviceWorker, /niko-kadi-v71/);
 });
