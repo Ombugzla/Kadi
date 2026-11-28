@@ -22,10 +22,10 @@
 
 /* Light-mode tokens and theme accents are set on <body>. */
 :root {
-  --bg: #c9dfdd;
-  --bg2: #d4e7e5df;
+  --bg: #bfd5d3;
+  --bg2: #c8dcd9df;
   --surface: #edf7f5d9;
-  --surface2: #d4e7e5dc;
+  --surface2: #c8dcd9dc;
   --line: #ffffffa8;
   --text: #173d40;
   --ink: #103a3d;
@@ -37,8 +37,8 @@
   --link: #21585a;
   --neutral: #a4b9b2;
   --neutral-d: #819890;
-  --tint: #d4e7e5;      /* paper tint per theme */
-  --halo: #d4e7e5;      /* soft glow behind loose text */
+  --tint: #c8dcd9;      /* paper tint per theme */
+  --halo: #c8dcd9;      /* soft glow behind loose text */
   --nav: #0c4349f0;
   --glass: #e9f5f3d4;   /* name plates, status pills */
   --glass-line: #ffffffc9;
@@ -50,7 +50,7 @@
   --danger-d: #94402c;
   --felt: #3d7066;
   --felt-d: #315c55;
-  --app-backdrop: linear-gradient(180deg, #0d333323 0%, #0d33331a 52%, #0d33332e 100%), url("../img/misty-mountains.webp");
+  --app-backdrop: linear-gradient(180deg, #0d33332a 0%, #0d333322 52%, #0d333334 100%), url("../img/misty-mountains.webp");
   --r: 9px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -61,11 +61,11 @@
   color-scheme: light;
 }
 /* themes: accent colour and paper tint */
-body[data-theme="parlour"]  { --accent: #d3a044; --accent-d: #80581e; --tint: #d4e7e5; }
-body[data-theme="lagoon"]   { --accent: #287b77; --accent-d: #1f6260; --tint: #d4e7e5; }
-body[data-theme="savanna"]  { --accent: #d28a2c; --accent-d: #a4651a; --tint: #d4e7e5; }
-body[data-theme="rosewood"] { --accent: #c4617f; --accent-d: #97435f; --tint: #d4e7e5; }
-body[data-theme="forest"]   { --accent: #4a9a52; --accent-d: #347a3c; --tint: #d4e7e5; }
+body[data-theme="parlour"]  { --accent: #d3a044; --accent-d: #80581e; --tint: #c8dcd9; }
+body[data-theme="lagoon"]   { --accent: #287b77; --accent-d: #1f6260; --tint: #c8dcd9; }
+body[data-theme="savanna"]  { --accent: #d28a2c; --accent-d: #a4651a; --tint: #c8dcd9; }
+body[data-theme="rosewood"] { --accent: #c4617f; --accent-d: #97435f; --tint: #c8dcd9; }
+body[data-theme="forest"]   { --accent: #4a9a52; --accent-d: #347a3c; --tint: #c8dcd9; }
 body { --link: var(--accent-d); }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -96,14 +96,14 @@ h1, h2, h3, h4, p { margin: 0; }
 .boot-shape {
   border: 1px solid color-mix(in srgb, var(--line) 75%, transparent);
   border-radius: 14px;
-  background: linear-gradient(100deg, #d0e1df, #e6efed 45%, #d0e1df 90%);
+  background: linear-gradient(100deg, #c6d9d7, #dce8e6 45%, #c6d9d7 90%);
   background-size: 220% 100%;
   animation: boot-shimmer 1s linear infinite;
 }
 .boot-header { height: 64px; }
 .boot-rank { height: 105px; margin-top: 16px; }
-.boot-heading { width: 138px; height: 20px; margin: 24px 0 12px; border: 0; background: #d7e5e3; }
-.boot-game { height: 136px; margin-top: 12px; background: linear-gradient(100deg, #d4e3e1, #e6efed 45%, #d4e3e1 90%); background-size: 220% 100%; }
+.boot-heading { width: 138px; height: 20px; margin: 24px 0 12px; border: 0; background: #cddfdd; }
+.boot-game { height: 136px; margin-top: 12px; background: linear-gradient(100deg, #c3d7d5, #dce8e6 45%, #c3d7d5 90%); background-size: 220% 100%; }
 .boot-game + .boot-game { margin-top: 12px; }
 .boot-recent-heading { margin-top: 26px; }
 .boot-recent { height: 94px; margin-top: 12px; }
