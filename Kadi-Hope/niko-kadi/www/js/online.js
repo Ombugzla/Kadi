@@ -150,7 +150,7 @@ export async function showPlayerSearch() {
   let searchGeneration = 0;
   let searchTimer = null;
   const sh = sheet(`<h2>Find players</h2>
-    <p>Search and connect with friends by sending them requests.</p>
+    <p>Search and connect with other players.</p>
     <div class="player-search"><input type="text" id="playerQuery" maxlength="24" placeholder="Search by display name" autocomplete="off"><button class="btn small" id="playerSearchBtn">Search</button></div>
     <p class="note-sm" id="playerSearchStatus" aria-live="polite"></p>
     <div class="player-results" id="playerResults"></div>

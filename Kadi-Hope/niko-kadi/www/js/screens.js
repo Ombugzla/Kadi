@@ -348,7 +348,7 @@ export function renderMore(root) {
     <h1>More</h1>
     <button class="profile" id="prof">${avatarHTML(myAvatar(), 64)}<div><b>${esc(d.name)}</b><small>Offline · ${ri.name} · ${d.rp} RP</small></div><span class="ic">${ICON.chevron}</span></button>
     <div class="group">Online play</div>
-    <div class="list">${item('mFindPlayers', 'user', 'Find players', 'Search player accounts and send friend requests')}${item('mAccount', 'mail', 'Account', 'Email/password or Google sign-in')}</div>
+    <div class="list">${item('mFindPlayers', 'user', 'Find players', 'Search player accounts')}${item('mAccount', 'mail', 'Account', 'Email/password or Google sign-in')}</div>
     <div class="group">Inbox</div>
     <div class="list">${item('mMsg', 'mail', 'Messages', 'Chat with friends and your assistant', um || '')}${item('mNote', 'bell', 'Notifications', 'Friend requests and rank updates', un || '')}</div>
     <div class="group">You</div>
