@@ -2,7 +2,7 @@
 // Layout: a messenger-style list + thread (doodle wallpaper, voice notes, scroll-to-latest, pill composer).
 // Borrowed bits: Signal (circle read-ticks, grouped bubbles without tails, unread badge),
 // Instagram (story-ring friends tray, double-tap to ❤️, swipe to reply, gradient sent bubbles, floating reaction bar).
-// Colours come from the app theme tokens (light/dark + selected theme), so it always matches the rest of Niko Kadi.
+// Chat surfaces stay dark independently of Home; accents follow the selected app theme.
 // Player chats sync through Supabase; the assistant replies through the configured AI service.
 import * as store from './store.js';
 import { BOTS, botById } from './bots.js';
@@ -42,7 +42,7 @@ const QUICK_REPLIES = ['Niko Kadi! 🃏', 'Rematch?', 'Good game! 👏', 'Post t
 
 // Chat wallpapers. Swatches mirror the CSS in chat.css ([data-wall]).
 const WALLS = [
-  ['default', 'Parlour', 'linear-gradient(155deg,#efe6cf,#ddd0b0)'],
+  ['default', 'Parlour', 'linear-gradient(155deg,#111a20,#293941)'],
   ['felt', 'Felt', 'radial-gradient(circle at 50% 35%,#16707e,#08404b)'],
   ['wood', 'Wood', 'url(img/wood.webp) center/cover'],
   ['night', 'Night', 'linear-gradient(155deg,#1f2b44,#0d1420)'],

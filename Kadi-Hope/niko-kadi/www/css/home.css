@@ -339,7 +339,7 @@ body[data-felt="clay"] { --felt: #7a3f2c; --felt-d: #4d2418; }
   border-left: 2px solid #d7ad56; font: 600 12px/1.2 var(--serif); letter-spacing: .05em;
 }
 #homePage .game .go {
-  right: 12px; bottom: 4px; min-width: 92px; height: 36px; padding: 0 16px;
+  right: 12px; bottom: 8px; min-width: 92px; height: 36px; padding: 0 16px;
   border: 1px solid #f3cf82; border-radius: 7px; color: #37220d;
   background: linear-gradient(180deg, #e9b451, #da9f3f); box-shadow: 0 2px 0 #98651f;
   font: 600 18px var(--serif); letter-spacing: 0;

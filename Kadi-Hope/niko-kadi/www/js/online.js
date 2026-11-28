@@ -150,9 +150,9 @@ export async function showPlayerSearch() {
   let searchGeneration = 0;
   let searchTimer = null;
   const sh = sheet(`<h2>Find players</h2>
-    <p>Search registered accounts and send friend requests to start chatting.</p>
+    <p>Search and connect with friends by sending them requests.</p>
     <div class="player-search"><input type="text" id="playerQuery" maxlength="24" placeholder="Search by display name" autocomplete="off"><button class="btn small" id="playerSearchBtn">Search</button></div>
-    <p class="note-sm" id="playerSearchStatus" aria-live="polite">Type at least ${MIN_PLAYER_SEARCH_LENGTH} characters to search.</p>
+    <p class="note-sm" id="playerSearchStatus" aria-live="polite"></p>
     <div class="player-results" id="playerResults"></div>
     <div class="row"><button class="btn grey block" id="playerSearchClose">Close</button></div>`, {
     onClose: () => {

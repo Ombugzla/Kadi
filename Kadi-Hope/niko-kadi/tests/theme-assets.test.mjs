@@ -15,6 +15,7 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   const index = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
   const manifest = readFileSync(new URL('../www/manifest.json', import.meta.url), 'utf8');
   const icon = readFileSync(new URL('../www/img/icon.svg', import.meta.url), 'utf8');
+  const greenOptions = readFileSync(new URL('../www/green-options.html', import.meta.url), 'utf8');
   const serviceWorker = readFileSync(new URL('../www/sw.js', import.meta.url), 'utf8');
 
   assert.doesNotThrow(() => accessSync(image));
@@ -38,14 +39,21 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   assert.doesNotMatch(homeStyles, /data-mode=["']dark["']/);
   assert.match(tableStyles, /misty-mountains-home\.webp/);
   assert.match(tableStyles, /\.plate \.nm b \{ font-family: var\(--serif\); \}/);
-  assert.match(chatStyles, /background-image: var\(--app-backdrop\)/);
+  assert.match(chatStyles, /--bg:\s*#111a20/);
+  assert.doesNotMatch(chatStyles, /background-image:\s*var\(--app-backdrop\)/);
   assert.match(chatStyles, /\.chat-peer b[^}]*var\(--serif\)/);
   assert.match(chatStyles, /\.chat-live-status/);
   assert.match(chatStyles, /\.chat-thread\[data-wall="felt"\]/);
   assert.match(index, /class="boot-home page"/);
   assert.doesNotMatch(index, /startupSplash/);
+  assert.match(styles, /#nav \{\s*display: flex; width: 100%;[^}]*position: absolute;[^}]*bottom: 0;/);
+  assert.doesNotMatch(styles, /#nav button\.on::after|#nav button:not\(:last-child\)/);
+  assert.match(homeStyles, /#homePage \.game \.go \{[^}]*bottom:\s*8px/);
   assert.match(icon, /fill="#c9dfdd"/);
-  assert.match(icon, /fill="#2f7a4a"/);
+  assert.match(icon, /fill="#2f716d"/);
+  assert.match(greenOptions, /#347957/);
+  assert.match(greenOptions, /#2f716d/);
+  assert.match(greenOptions, /#285f46/);
   assert.match(manifest, /"background_color":\s*"#c9dfdd"/);
   assert.match(manifest, /"theme_color":\s*"#c9dfdd"/);
   assert.match(screens, /h\.slice\(0, 4\)/);
@@ -56,5 +64,6 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   assert.match(serviceWorker, /'fonts\/source-sans-3\.woff'/);
   assert.match(serviceWorker, /'fonts\/crimson-text-bold\.woff'/);
   assert.match(serviceWorker, /'fonts\/crimson-text-semibold\.woff'/);
-  assert.match(serviceWorker, /niko-kadi-v67/);
+  assert.match(serviceWorker, /'green-options\.html'/);
+  assert.match(serviceWorker, /niko-kadi-v69/);
 });

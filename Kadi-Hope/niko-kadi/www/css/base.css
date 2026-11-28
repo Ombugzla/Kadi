@@ -117,28 +117,24 @@ h1, h2, h3, h4, p { margin: 0; }
 @media (orientation: portrait) and (max-width: 520px) {
   body, #app { background-size: cover, auto 125%; background-position: center top, center bottom; }
 }
-#screen { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; }
+#screen { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; padding-bottom: calc(var(--nav-h) + var(--safe-b)); }
 #app.home-screen #homePage h1,
 #app.home-screen #homePage h2 { font-family: var(--serif); }
 body.playing #nav { display: none; }
+body.playing #screen { padding-bottom: 0; }
 
 /* bottom navigation, hidden while a game is on screen */
 #nav {
-  flex: none; display: flex; width: 88%; height: calc(var(--nav-h) + var(--safe-b)); margin: 0 6%;
-  padding-bottom: var(--safe-b); background: var(--nav); border: 1px solid #ffffff36; border-bottom: 0;
-  border-radius: 22px 22px 0 0; box-shadow: inset 0 1px 0 #ffffff20; position: relative; z-index: 5;
+  display: flex; width: 100%; height: calc(var(--nav-h) + var(--safe-b)); margin: 0;
+  padding-bottom: var(--safe-b); background: var(--nav); border: 0;
+  border-radius: 22px 22px 0 0; position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
 }
 #nav button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .2px; }
-#nav button:not(:last-child) { border-right: 1px solid #ffffff24; }
 #nav svg { width: 26px; height: 26px; fill: currentColor; display: block; }
 #nav .ic { font-size: 26px; }
 #nav button.on { color: var(--link); }
 #nav button { color: #c4dcda; }
 #nav button.on { color: #f0bf5a; }
-#nav button.on::after {
-  content: ""; position: absolute; left: 18%; right: 18%; bottom: calc(3px + var(--safe-b)); height: 3px;
-  border-radius: 2px; background: #e6b44d;
-}
 #nav button > span:not(.badge) { font: 600 13px var(--serif); }
 .badge { position: absolute; top: 5px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #d4503f; color: #fff; font: 800 11px/18px var(--sans); text-align: center; box-shadow: 0 0 0 2px var(--bg); }
 .badge[hidden] { display: none; }
