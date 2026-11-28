@@ -18,11 +18,17 @@
 </head>
 <body>
 <div id="app">
-  <div id="startupSplash" role="status" aria-live="polite">
-    <img class="splash-logo" src="img/quadra-games-splash.png" alt="Kadi Games">
-    <p>Loading...</p>
-  </div>
-  <main id="screen" aria-live="polite"></main>
+  <main id="screen" aria-live="polite" aria-busy="true">
+    <div class="boot-home page" aria-hidden="true">
+      <div class="boot-shape boot-header"></div>
+      <div class="boot-shape boot-rank"></div>
+      <div class="boot-shape boot-heading"></div>
+      <div class="boot-shape boot-game"></div>
+      <div class="boot-shape boot-game"></div>
+      <div class="boot-shape boot-heading boot-recent-heading"></div>
+      <div class="boot-shape boot-recent"></div>
+    </div>
+  </main>
   <nav id="nav" aria-label="Main">
     <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6.2v-6h5.6v6H21V10.5z"/></svg><span>Home</span></button>
     <button data-tab="rank"><svg viewBox="0 0 24 24"><path d="M4 20h4V11H4zm6 0h4V4h-4zm6 0h4v-6h-4z"/></svg><span>Leaderboard</span></button>

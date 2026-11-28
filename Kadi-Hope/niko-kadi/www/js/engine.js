@@ -477,11 +477,22 @@ export function place(s, cards, opts = {}) {
   s.turn.placed++;
   s.turn.lastKind = kind;
   if (kind === 'Q') s.turn.questionPlayed = true;
-  if (ends) endTurn(s, ev, { steps });
+  if (ends) {
+    if (kind === 'A' && a.ctx === 'free' && s.demand && !s.pending && p.declared == null
+        && !s.turn.questionPlayed && canFall(p.hand)) {
+      s.turn.awaitingEnd = true;
+    } else endTurn(s, ev, { steps });
+  }
   return { ok: true, ev };
 }
 
 // ---------- other actions ----------
+function canDeclareWithCurrentContext(s) {
+  const c = ctx(s);
+  return (c === 'free' || (c === 'demand' && s.turn.lastKind === 'A'))
+    && canFall(s.players[s.cur].hand);
+}
+
 export function summary(s) {
   const p = s.players[s.cur];
   const c = ctx(s);
@@ -498,7 +509,7 @@ export function summary(s) {
   if (s.over) return out;
   if (s.turn.awaitingEnd) {
     out.canPass = true;
-    out.canDeclare = p.declared == null && !s.turn.questionPlayed && ctx(s) === 'free' && canFall(p.hand);
+    out.canDeclare = p.declared == null && !s.turn.questionPlayed && canDeclareWithCurrentContext(s);
     return out;
   }
   if (c === 'threat') out.canAccept = true;
@@ -513,7 +524,7 @@ export function summary(s) {
     out.takeCount = 1;
   }
   if (s.turn.placed > 0 && !s.turn.mustAnswer) out.canPass = true;
-  if (s.turn.placed > 0 && p.declared == null && !s.turn.questionPlayed && ctx(s) === 'free' && canFall(p.hand)) out.canDeclare = true;
+  if (s.turn.placed > 0 && p.declared == null && !s.turn.questionPlayed && canDeclareWithCurrentContext(s)) out.canDeclare = true;
   return out;
 }
 
@@ -562,7 +573,9 @@ export function declare(s) {
   if (p.declared != null) return bad('Already called');
   if (s.turn.questionPlayed) return bad('Call Niko Kadi before playing a question');
   if (!s.turn.awaitingEnd && s.turn.placed === 0) return bad('Complete your move before calling Niko Kadi');
-  if (ctx(s) !== 'free') return bad('Resolve the current action before calling Niko Kadi');
+  if (ctx(s) !== 'free' && !(ctx(s) === 'demand' && s.turn.lastKind === 'A')) {
+    return bad('Resolve the current action before calling Niko Kadi');
+  }
   if (!canFall(p.hand)) return bad('Your hand is not ready to fall');
   const ev = [{ t: 'declare', p: s.cur }];
   p.declared = s.turnNo;

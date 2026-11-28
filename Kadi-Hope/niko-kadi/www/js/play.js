@@ -1,10 +1,10 @@
-// Niko Kadi table: rendering, input, bots, timer, sound and results.
+// Niko Kadi table: rendering, input, bots, sound and results.
 import * as E from './engine.js';
 import { chooseAction, applyAction, selectedOpponents } from './bots.js';
 import { cardEl, backEl, wait, SUIT_TXT, rankLabel } from './cards.js';
 import { playerAvatar, avatarHTML } from './avatars.js';
 import { ICON } from './icons.js';
-import { sfx, vibrate } from './sound.js';
+import { sfx } from './sound.js';
 import * as store from './store.js';
 import { rankInfo } from './rp.js';
 import { $, $$, esc, toast, sheet, closeSheet } from './ui.js';
@@ -17,7 +17,6 @@ let G = null;
 export function stopNiko() {
   if (!G) return;
   G.stopped = true;
-  clearInterval(G.tmr);
   clearTimeout(G.botT);
   if (G.onlineRoom) net.unwatchRoom();
   G.unback && G.unback();
@@ -41,8 +40,8 @@ export function startNiko({ botId, botIds = null, count, rules, onlineRoom = nul
   }
   G = {
     s, me, botId, botIds: opp.map((bot) => bot.id), count: onlineRoom ? s.n : count, rules: s.rules || rules,
-    sel: [], busy: true, paused: false, stopped: false, turnKey: -1,
-    deadline: 0, timerWarned: false, tmr: 0, botT: 0, msg: '', els: new Map(), rivals: opp,
+    sel: [], busy: true, paused: false, stopped: false,
+    botT: 0, msg: '', els: new Map(), rivals: opp,
     onlineRoom, onlineVersion, onlineSyncing: false,
   };
   if (onlineRoom) G.rivals = s.players.filter((_, index) => index !== me).map((player) => ({ name: player.name }));
@@ -413,16 +412,13 @@ function nextStep() {
   clearTimeout(G.botT);
   if (s.over) return;
   if (G.onlineRoom) {
-    if (s.cur === G.me) beginHuman();
-    else {
-      clearInterval(G.tmr);
+    if (s.cur !== G.me) {
       G.msg = `${s.players[s.cur].name} is playing…`;
       renderStatus();
     }
     return;
   }
-  if (s.cur === G.me) beginHuman();
-  else { clearInterval(G.tmr); G.botT = setTimeout(botMove, 650 + Math.random() * 600); }
+  if (s.cur !== G.me) G.botT = setTimeout(botMove, 650 + Math.random() * 600);
 }
 
 function botMove() {
@@ -437,55 +433,6 @@ function botMove() {
   doAction(a).then((ok) => {
     if (!ok && G && !G.stopped) { const sm = E.summary(G.s); doAction(sm.canTake ? { type: 'take' } : sm.canAccept ? { type: 'accept' } : { type: 'pass' }); }
   });
-}
-
-// ---- human turn + one-minute timer (three stars; lose one on timeout, out at zero)
-function beginHuman() {
-  if (G.onlineRoom) { clearInterval(G.tmr); return; }
-  const key = G.s.turnNo;
-  if (G.turnKey !== key) { G.turnKey = key; G.deadline = Date.now() + 60000; G.timerWarned = false; }
-  clearInterval(G.tmr);
-  if (store.get().settings.timer) { G.tmr = setInterval(tick, 200); tick(); }
-}
-
-function tick() {
-  if (!G || G.stopped || G.paused) return;
-  const s = G.s;
-  if (s.over || s.cur !== G.me) return clearInterval(G.tmr);
-  // nothing in hand fits: no countdown, nothing happens on its own. The player takes a card when ready.
-  if (!s.turn.awaitingEnd && !G.sel.length && !E.playableIds(s).size) {
-    G.deadline = Date.now() + 60000;
-    const b0 = $('#mine .tbar i'), p0 = $('#mine .plate');
-    if (b0) b0.style.transform = 'scaleX(1)';
-    if (p0) p0.classList.remove('low');
-    return;
-  }
-  const left = G.deadline - Date.now();
-  const bar = $('#mine .tbar i'), plate = $('#mine .plate');
-  if (bar) bar.style.transform = `scaleX(${Math.max(0, left / 60000)})`;
-  if (plate) plate.classList.toggle('low', left < 15000);
-  const sec = Math.ceil(left / 1000);
-  if (sec <= 10 && sec > 0 && !G.timerWarned) {
-    G.timerWarned = true;
-    if (plate) plate.classList.add('warning');
-    vibrate(55);
-  }
-  if (left <= 0 && !G.busy) humanTimeout();
-}
-
-async function humanTimeout() {
-  clearInterval(G.tmr);
-  closeSheet(true);
-  G.sel = [];
-  G.busy = true;
-  const pre = capture();
-  const endingChoice = G.s.turn.awaitingEnd;
-  const r = E.timeout(G.s);
-  toast(endingChoice ? 'Time is up! Your turn ended' : 'Time is up! You lose a star', 2200);
-  await present(r.ev || [], pre);
-  if (!G || G.stopped) return;
-  G.busy = false;
-  after();
 }
 
 // ------------------------------------------------------------------ input
@@ -558,10 +505,8 @@ async function onAct(a, o = {}) {
 
 function confirmOut(go2) {
   G.paused = true;
-  clearInterval(G.tmr);
-  const pausedAt = Date.now();
   const sh = sheet(`<h2>That puts you out</h2><p>Taking these cards takes you past the 8-card limit. Try an Ace or another card to answer instead.</p><div class="row"><button class="btn grey" id="n">Go back</button><button class="btn danger" id="y">Take anyway</button></div>`, { center: true, dismiss: false });
-  const resume = () => { G.paused = false; G.deadline += Date.now() - pausedAt; };
+  const resume = () => { G.paused = false; };
   $('#n', sh.el).onclick = () => { closeSheet(true); resume(); nextStep(); };
   $('#y', sh.el).onclick = () => { closeSheet(true); resume(); go2(); };
 }
@@ -601,8 +546,8 @@ async function tryPlay(viaDrag = false) {
 }
 
 // ---- pickers
-function pause() { G.paused = true; clearInterval(G.tmr); G.pausedAt = Date.now(); }
-function unpause() { if (!G) return; G.paused = false; if (G.pausedAt) G.deadline += Date.now() - G.pausedAt; G.pausedAt = 0; }
+function pause() { G.paused = true; }
+function unpause() { if (G) G.paused = false; }
 
 function ask(title, opts) {
   return new Promise((res) => {
@@ -658,7 +603,6 @@ function openMenu() {
 function finish(why) {
   if (!G || G.finished) return;
   G.finished = true;
-  clearInterval(G.tmr);
   clearTimeout(G.botT);
   const s = G.s, me = s.players[G.me];
   const won = !!s.over && s.over.winner === G.me && why !== 'resign';

@@ -6,7 +6,6 @@ import { ICON } from './icons.js';
 import { sfx, configure } from './sound.js';
 import { $, $$, esc, sheet, closeSheet } from './ui.js';
 import { HELP_NK, HELP_SS } from './help.js';
-import { MAX_STARS } from './engine.js';
 
 // where opponents sit, by table size, in play order after you
 export const SLOTS = { 2: ['top'], 3: ['left', 'right'], 4: ['left', 'top', 'right'] };
@@ -93,13 +92,11 @@ export const rl = (r) => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' }[r] || String(r))
 export const suitHTML = (s) => `<span class="${s === 1 || s === 2 ? 'red' : ''}">${['♠', '♥', '♦', '♣'][s]}︎</span>`;
 
 export function plateHTML(p, i, { active = false, tag = '' } = {}) {
-  const stars = Array.from({ length: MAX_STARS }, (_, j) => `<i class="${j < (p.stars ?? MAX_STARS) ? '' : 'off'}"></i>`).join('');
   const t = p.out ? '<span class="tag skip">OUT</span>' : tag;
   return `<div class="plate${active ? ' active' : ''}${p.out ? ' out' : ''}" data-p="${i}">
     ${avatarHTML(p.avatar, 34)}
-    <div class="nm"><b>${esc(p.name)}</b>${p.stars != null ? `<span class="stars">${stars}</span>` : ''}</div>
-    <span class="cnt">${p.hand.length}</span>${t}
-    <div class="tbar"><i></i></div></div>`;
+    <div class="nm"><b>${esc(p.name)}</b></div>
+    <span class="cnt">${p.hand.length}</span>${t}</div>`;
 }
 
 export function fanHTML(n) {

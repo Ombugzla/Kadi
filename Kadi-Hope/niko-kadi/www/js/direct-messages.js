@@ -5,6 +5,7 @@ const VOICE_BUCKET = 'direct-message-voice';
 export const MAX_VOICE_UPLOAD_BYTES = 50 * 1024 * 1024;
 const MAX_VOICE_DURATION_SECONDS = 2_147_483_647;
 const MESSAGE_COLUMNS = 'id,client_id,sender_id,recipient_id,body,created_at,read_at,voice_path,voice_duration';
+export const MIN_PLAYER_SEARCH_LENGTH = 2;
 
 export function directChatId(userId) {
   if (!UUID.test(userId)) throw new TypeError('Invalid player id.');
@@ -93,9 +94,13 @@ export async function loadDirectThreads() {
 }
 
 export async function searchRegisteredPlayers(query = '') {
+  const term = typeof query === 'string' ? query.trim().slice(0, 24) : '';
+  if (term.length < MIN_PLAYER_SEARCH_LENGTH) {
+    throw new RangeError(`Search for at least ${MIN_PLAYER_SEARCH_LENGTH} characters.`);
+  }
   const { supabase, userId } = await authenticatedClient();
   const { data, error } = await supabase.rpc('search_registered_players', {
-    p_query: typeof query === 'string' ? query.trim().slice(0, 24) : '',
+    p_query: term,
   });
   if (error) throw error;
   const players = (data || []).map(mapRegisteredPlayer);
@@ -276,13 +281,72 @@ export async function markDirectMessagesRead(peerId) {
   if (error) throw error;
 }
 
-export async function watchDirectMessages(userId, { onMessage, onRead, onError }) {
+async function watchRealtimeChannel(userId, name, attachHandlers, { onConnected, onError }) {
   if (!UUID.test(userId)) throw new TypeError('Invalid player id.');
   const { supabase, userId: signedInUserId } = await authenticatedClient();
   if (signedInUserId !== userId) throw new Error('The active account changed.');
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const channel = supabase.channel(`direct-messages:${userId}`)
+  return new Promise((resolve) => {
+    let stopped = false;
+    let resolved = false;
+    let channel = null;
+    let retryTimer = null;
+    let retryDelay = 1000;
+    let unavailable = false;
+    const stop = () => {
+      stopped = true;
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = null;
+      const current = channel;
+      channel = null;
+      if (current) {
+        void supabase.removeChannel(current).catch((error) => {
+          console.error(`Could not close the ${name} connection:`, error);
+        });
+      }
+    };
+    const connect = () => {
+      if (stopped) return;
+      const candidate = supabase.channel(name);
+      channel = candidate;
+      attachHandlers(candidate);
+      candidate.subscribe((status) => {
+        if (stopped || channel !== candidate) return;
+        if (status === 'SUBSCRIBED') {
+          retryDelay = 1000;
+          if (unavailable) {
+            unavailable = false;
+            onConnected?.();
+          }
+          if (!resolved) {
+            resolved = true;
+            resolve(stop);
+          }
+          return;
+        }
+        if (status !== 'CHANNEL_ERROR' && status !== 'TIMED_OUT' && status !== 'CLOSED') return;
+        channel = null;
+        void supabase.removeChannel(candidate).catch((error) => {
+          console.error(`Could not close the ${name} connection:`, error);
+        });
+        if (!unavailable) {
+          unavailable = true;
+          onError?.(new Error('Live connection unavailable. Retrying while messages sync.'));
+        }
+        if (!resolved) {
+          resolved = true;
+          resolve(stop);
+        }
+        retryTimer = setTimeout(connect, retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 30000);
+      });
+    };
+    connect();
+  });
+}
+
+export async function watchDirectMessages(userId, { onMessage, onRead, onError, onConnected }) {
+  return watchRealtimeChannel(userId, `direct-messages:${userId}`, (channel) => {
+    channel
       .on('postgres_changes', {
         event: 'INSERT',
         schema: 'public',
@@ -295,38 +359,12 @@ export async function watchDirectMessages(userId, { onMessage, onRead, onError }
         table: 'direct_messages',
         filter: `sender_id=eq.${userId}`,
       }, ({ new: row }) => onRead(row))
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED' && !settled) {
-          settled = true;
-          resolve(() => {
-            void supabase.removeChannel(channel).catch((error) => {
-              console.error('Could not close the friend messages connection:', error);
-            });
-          });
-        }
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          const error = new Error('Friend messages lost their live connection.');
-          if (!settled) {
-            settled = true;
-            void supabase.removeChannel(channel).catch((closeError) => {
-              console.error('Could not close the friend messages connection:', closeError);
-            });
-            reject(error);
-          } else {
-            onError(error);
-          }
-        }
-      });
-  });
+  }, { onError, onConnected });
 }
 
-export async function watchFriendRequests(userId, { onChange, onError }) {
-  if (!UUID.test(userId)) throw new TypeError('Invalid player id.');
-  const { supabase, userId: signedInUserId } = await authenticatedClient();
-  if (signedInUserId !== userId) throw new Error('The active account changed.');
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const channel = supabase.channel(`friend-requests:${userId}`)
+export async function watchFriendRequests(userId, { onChange, onError, onConnected }) {
+  return watchRealtimeChannel(userId, `friend-requests:${userId}`, (channel) => {
+    channel
       .on('postgres_changes', {
         event: '*',
         schema: 'public',
@@ -339,27 +377,5 @@ export async function watchFriendRequests(userId, { onChange, onError }) {
         table: 'player_friend_requests',
         filter: `requester_id=eq.${userId}`,
       }, onChange)
-      .subscribe((status) => {
-        if (status === 'SUBSCRIBED' && !settled) {
-          settled = true;
-          resolve(() => {
-            void supabase.removeChannel(channel).catch((error) => {
-              console.error('Could not close the friend requests connection:', error);
-            });
-          });
-        }
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-          const error = new Error('Friend requests lost their live connection.');
-          if (!settled) {
-            settled = true;
-            void supabase.removeChannel(channel).catch((closeError) => {
-              console.error('Could not close the friend requests connection:', closeError);
-            });
-            reject(error);
-          } else {
-            onError(error);
-          }
-        }
-      });
-  });
+  }, { onError, onConnected });
 }

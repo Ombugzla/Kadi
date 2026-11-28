@@ -5,6 +5,7 @@ import {
   mapDirectMessage,
   mapRegisteredPlayer,
   MAX_VOICE_UPLOAD_BYTES,
+  searchRegisteredPlayers,
   voiceFileExtension,
 } from '../www/js/direct-messages.js';
 
@@ -88,4 +89,9 @@ test('registered player mapping includes friendship and incoming request state',
     display_name: 'Player',
     relationship: 'unknown',
   }), TypeError);
+});
+
+test('registered player search rejects blank or too-short queries before connecting', async () => {
+  await assert.rejects(searchRegisteredPlayers(''), RangeError);
+  await assert.rejects(searchRegisteredPlayers(' a '), RangeError);
 });

@@ -12,6 +12,9 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   const tableStyles = readFileSync(new URL('../www/css/table.css', import.meta.url), 'utf8');
   const chatStyles = readFileSync(new URL('../www/css/chat.css', import.meta.url), 'utf8');
   const screens = readFileSync(new URL('../www/js/screens.js', import.meta.url), 'utf8');
+  const index = readFileSync(new URL('../www/index.html', import.meta.url), 'utf8');
+  const manifest = readFileSync(new URL('../www/manifest.json', import.meta.url), 'utf8');
+  const icon = readFileSync(new URL('../www/img/icon.svg', import.meta.url), 'utf8');
   const serviceWorker = readFileSync(new URL('../www/sw.js', import.meta.url), 'utf8');
 
   assert.doesNotThrow(() => accessSync(image));
@@ -27,17 +30,24 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   assert.match(styles, /--serif:\s*"Crimson Text"/);
   assert.match(styles, /--sans:\s*"Source Sans 3"/);
   assert.match(styles, /--app-backdrop:[^;]*misty-mountains\.webp/);
-  assert.match(styles, /body\[data-mode="dark"\][\s\S]*?--app-backdrop:[^;]*misty-mountains\.webp/);
+  assert.doesNotMatch(styles, /data-mode=["']dark["']/);
   assert.match(homeStyles, /gem\.svg/);
   assert.match(homeStyles, /gem-end\.svg/);
   assert.match(homeStyles, /home-game-niko\.webp/);
   assert.match(homeStyles, /home-game-sequence\.webp/);
-  assert.match(homeStyles, /body\[data-mode="dark"\] #homePage \.game\.nk/);
+  assert.doesNotMatch(homeStyles, /data-mode=["']dark["']/);
   assert.match(tableStyles, /misty-mountains-home\.webp/);
   assert.match(tableStyles, /\.plate \.nm b \{ font-family: var\(--serif\); \}/);
   assert.match(chatStyles, /background-image: var\(--app-backdrop\)/);
   assert.match(chatStyles, /\.chat-peer b[^}]*var\(--serif\)/);
+  assert.match(chatStyles, /\.chat-live-status/);
   assert.match(chatStyles, /\.chat-thread\[data-wall="felt"\]/);
+  assert.match(index, /class="boot-home page"/);
+  assert.doesNotMatch(index, /startupSplash/);
+  assert.match(icon, /fill="#c9dfdd"/);
+  assert.match(icon, /fill="#2f7a4a"/);
+  assert.match(manifest, /"background_color":\s*"#c9dfdd"/);
+  assert.match(manifest, /"theme_color":\s*"#c9dfdd"/);
   assert.match(screens, /h\.slice\(0, 4\)/);
   assert.match(serviceWorker, /'img\/misty-mountains\.webp'/);
   assert.match(serviceWorker, /'img\/misty-mountains-home\.webp'/);
@@ -46,5 +56,5 @@ test('shared theme assets, typography, and backgrounds are included in the offli
   assert.match(serviceWorker, /'fonts\/source-sans-3\.woff'/);
   assert.match(serviceWorker, /'fonts\/crimson-text-bold\.woff'/);
   assert.match(serviceWorker, /'fonts\/crimson-text-semibold\.woff'/);
-  assert.match(serviceWorker, /niko-kadi-v65/);
+  assert.match(serviceWorker, /niko-kadi-v67/);
 });

@@ -51,7 +51,7 @@ const DEFAULTS = () => ({
   chatsSeeded: false,
   streakDays: 0,
   lastDay: '',
-  settings: { sound: true, volume: 0.7, haptics: true, reduceMotion: false, back: 'baroque-ink', felt: 'parlour', mode: 'light', theme: 'parlour', timer: true, chatBg: 'default' },
+  settings: { sound: true, volume: 0.7, haptics: true, reduceMotion: false, back: 'baroque-ink', felt: 'parlour', theme: 'parlour', chatBg: 'default' },
   rules: { flow: false, specialJK: false, liberal: false },
   game: 'nk',
   level: { nk: 2, ss: 2 }, // index into BOTS

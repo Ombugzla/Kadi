@@ -3,7 +3,7 @@ import * as store from './store.js';
 import { playerAvatar, avatarHTML, PLAYER_AVATARS } from './avatars.js';
 import { getSupabase } from './supabase-client.js';
 import { requireEmailAccount } from './account.js';
-import { respondToFriendRequest, searchRegisteredPlayers, sendFriendRequest } from './direct-messages.js';
+import { MIN_PLAYER_SEARCH_LENGTH, respondToFriendRequest, searchRegisteredPlayers, sendFriendRequest } from './direct-messages.js';
 import { $, $$, esc, sheet, closeSheet, toast } from './ui.js';
 import { startGame } from './router.js';
 
@@ -147,15 +147,17 @@ export async function showPlayerSearch() {
   }
 
   let active = true;
-  let refreshing = false;
+  let searchGeneration = 0;
+  let searchTimer = null;
   const sh = sheet(`<h2>Find players</h2>
     <p>Search registered accounts and send friend requests to start chatting.</p>
-    <div class="player-search"><input type="text" id="playerQuery" maxlength="24" placeholder="Search display name" autocomplete="off"><button class="btn small" id="playerSearchBtn">Search</button></div>
-    <p class="note-sm" id="playerSearchStatus" aria-live="polite">Searching player accounts…</p>
+    <div class="player-search"><input type="text" id="playerQuery" maxlength="24" placeholder="Search by display name" autocomplete="off"><button class="btn small" id="playerSearchBtn">Search</button></div>
+    <p class="note-sm" id="playerSearchStatus" aria-live="polite">Type at least ${MIN_PLAYER_SEARCH_LENGTH} characters to search.</p>
     <div class="player-results" id="playerResults"></div>
     <div class="row"><button class="btn grey block" id="playerSearchClose">Close</button></div>`, {
     onClose: () => {
       active = false;
+      clearTimeout(searchTimer);
     },
   });
   const input = $('#playerQuery', sh.el);
@@ -198,27 +200,44 @@ export async function showPlayerSearch() {
     });
   };
   const refresh = async () => {
-    if (!active || refreshing) return;
-    refreshing = true;
+    if (!active) return;
+    clearTimeout(searchTimer);
+    const query = input.value.trim();
+    const request = ++searchGeneration;
+    if (query.length < MIN_PLAYER_SEARCH_LENGTH) {
+      results.innerHTML = '';
+      status.textContent = `Type at least ${MIN_PLAYER_SEARCH_LENGTH} characters to search.`;
+      return;
+    }
     status.textContent = 'Searching player accounts…';
     try {
-      const { players } = await net.searchPlayers(input.value.trim());
-      if (!active) return;
+      const { players } = await net.searchPlayers(query);
+      if (!active || request !== searchGeneration) return;
       renderPlayers(players);
       status.textContent = `${players.length} player account${players.length === 1 ? '' : 's'} found`;
     } catch (error) {
-      if (active) status.textContent = error.message || 'Could not load player accounts.';
-    } finally {
-      refreshing = false;
+      if (active && request === searchGeneration) status.textContent = error.message || 'Could not load player accounts.';
     }
   };
   $('#playerSearchBtn', sh.el).onclick = () => { void refresh(); };
+  input.oninput = () => {
+    searchGeneration++;
+    clearTimeout(searchTimer);
+    if (input.value.trim().length < MIN_PLAYER_SEARCH_LENGTH) {
+      results.innerHTML = '';
+      status.textContent = `Type at least ${MIN_PLAYER_SEARCH_LENGTH} characters to search.`;
+      return;
+    }
+    searchTimer = setTimeout(() => { void refresh(); }, 250);
+  };
   input.onkeydown = (event) => {
-    if (event.key === 'Enter') void refresh();
+    if (event.key === 'Enter') {
+      clearTimeout(searchTimer);
+      void refresh();
+    }
   };
   $('#playerSearchClose', sh.el).onclick = () => closeSheet();
   input.focus();
-  void refresh();
 }
 
 export function showModes(game, { computer }) {

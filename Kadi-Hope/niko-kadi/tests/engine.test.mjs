@@ -187,6 +187,9 @@ t('a cancelled penalty leaves the turn open for another Ace', () => {
   eq(s.cur, 0);
   eq(s.pending, null);
   ok(play(s, 'AS', { demand: { suit: 0, rank: 4 } }));
+  eq(s.cur, 0);
+  eq(E.summary(s).awaitingEnd, true);
+  ok(E.pass(s));
   eq(s.cur, 1);
   eq(s.demand.W, 2);
 });
@@ -241,20 +244,36 @@ t('ace: suit demand binds next player', () => {
   no(play(s, 'AD'), 'needs suit');
   ok(play(s, 'AD', { demand: { suit: 0 } }));
   eq(s.demand.W, 1);
+  ok(E.pass(s));
   no(play(s, '6H'));
   ok(play(s, '4S'));
   eq(s.demand, null);
+});
+
+t('a ready player can declare Niko after an Ace suit demand', () => {
+  const s = mk({ hands: [['AH', '9S'], ['4C']], top: '5H' });
+  ok(play(s, 'AH', { demand: { suit: 0 } }));
+  eq(s.cur, 0);
+  eq(s.turn.awaitingEnd, true);
+  eq(E.summary(s).ctx, 'demand');
+  eq(E.summary(s).canDeclare, true);
+  ok(E.declare(s));
+  eq(s.cur, 1);
+  eq(s.demand.suit, 0);
+  eq(s.players[0].declared, 1);
 });
 
 t('two aces request a specific card; players draw until played; ace cancels', () => {
   const s = mk({ hands: [['AD', 'AC', '9C'], ['4S', '6H'], ['5C', 'AH']], top: '5H' });
   ok(play(s, 'AD AC', { demand: { suit: 0, rank: 4 } }));
   eq(s.demand.W, 2);
+  ok(E.pass(s));
   ok(play(s, '4S')); // P2 has the card
   eq(s.demand, null);
   // second run: P2 lacks it
   const s2 = mk({ hands: [['AD', 'AC', '9C'], ['6H', '7H'], ['AH', '5C']], top: '5H' });
   ok(play(s2, 'AD AC', { demand: { suit: 0, rank: 4 } }));
+  ok(E.pass(s2));
   no(play(s2, '6H'));
   ok(E.take(s2)); // P2 draws one
   eq(s2.cur, 2);
@@ -283,6 +302,7 @@ t('lock: 3 aces worth => 2 aces reduce, 3 cancel', () => {
   const s = mk({ hands: [['AD', 'AC', 'AH', '9C'], ['AS', '6H'], ['AD']], top: '5H' });
   ok(play(s, 'AD AC AH', { demand: { suit: 0, rank: 4 } }));
   eq(s.demand.W, 3);
+  ok(E.pass(s));
   // P2 holds A♠ (worth 2) -> reduces to suit demand, no leftover
   ok(play(s, 'AS'));
   eq(s.demand.W, 1);
@@ -292,6 +312,7 @@ t('Ace of Spades plus one ordinary Ace takes two counter-Aces to reduce to suit-
   const s = mk({ hands: [['AS', 'AD', '9C'], ['AC', 'AH', '5S']], top: '5H' });
   ok(play(s, 'AS AD', { demand: { suit: 0, rank: 4 } }));
   eq(s.demand.W, 3);
+  ok(E.pass(s));
   ok(play(s, 'AC AH'));
   eq(s.demand.W, 1);
   eq(s.demand.suit, 0);
@@ -314,6 +335,7 @@ t('lock: one ace cannot touch a locked demand', () => {
 t('ace congress cancelling a suit demand leaves leftover single demand', () => {
   const s = mk({ hands: [['AD', '9C'], ['AS', '6H'], ['4S']], top: '5H' });
   ok(play(s, 'AD', { demand: { suit: 2 } }));
+  ok(E.pass(s));
   const a = E.analyze(s, [C('AS')]);
   eq(a.needs, 'suit');
   ok(play(s, 'AS', { demand: { suit: 3 } }));

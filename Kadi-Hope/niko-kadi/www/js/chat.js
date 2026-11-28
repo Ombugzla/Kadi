@@ -99,6 +99,8 @@ let stopWatchingDirectMessages = null;
 let stopWatchingFriendRequests = null;
 let directChatEpoch = 0;
 let directUserId = null;
+let directPollTimer = null;
+const unavailableDirectChannels = new Set();
 const drafts = {};
 const timers = new Set();
 
@@ -138,6 +140,10 @@ function cleanup() {
   clearViewportResizeHandler();
   directChatEpoch++;
   directUserId = null;
+  unavailableDirectChannels.clear();
+  clearInterval(directPollTimer);
+  directPollTimer = null;
+  setDirectConnectionStatus();
   if (stopWatchingDirectMessages) {
     stopWatchingDirectMessages();
     stopWatchingDirectMessages = null;
@@ -160,6 +166,54 @@ function leaveChats() {
   cleanup();
   document.body.classList.remove('playing');
   go('more');
+}
+
+function setDirectConnectionStatus() {
+  const unavailable = unavailableDirectChannels.size > 0;
+  $$('.chat-live-status').forEach((element) => {
+    element.hidden = !unavailable;
+  });
+  if (!unavailable) {
+    clearInterval(directPollTimer);
+    directPollTimer = null;
+  }
+}
+
+function markDirectChannelUnavailable(channel, userId, epoch, error) {
+  if (epoch !== directChatEpoch || directUserId !== userId) return;
+  console.warn(`Friend ${channel} live updates are unavailable; retrying with background sync.`, error);
+  unavailableDirectChannels.add(channel);
+  setDirectConnectionStatus();
+  if (directPollTimer || epoch !== directChatEpoch) return;
+  const poll = async () => {
+    if (epoch !== directChatEpoch || directUserId !== userId) return;
+    await Promise.all([
+      syncFriendRequestNotifications(userId).catch((pollError) => {
+        console.warn('Could not refresh friend requests during reconnect:', pollError);
+      }),
+      syncDirectThreadList(userId, epoch).catch((pollError) => {
+        console.warn('Could not refresh friend messages during reconnect:', pollError);
+      }),
+    ]);
+    const chat = activeChatId && store.getChat(activeChatId);
+    if (chat?.remoteUserId && epoch === directChatEpoch) {
+      await loadDirectThread(chat).catch((pollError) => {
+        console.warn('Could not refresh the open conversation during reconnect:', pollError);
+      });
+    }
+  };
+  void poll();
+  directPollTimer = setInterval(() => { void poll(); }, 8000);
+}
+
+function markDirectChannelConnected(channel, epoch) {
+  if (epoch !== directChatEpoch) return;
+  unavailableDirectChannels.delete(channel);
+  setDirectConnectionStatus();
+}
+
+function connectionStatusHTML() {
+  return `<div class="chat-live-status" role="status" aria-live="polite"${unavailableDirectChannels.size ? '' : ' hidden'}>Live updates are reconnecting. Messages will sync periodically in the meantime.</div>`;
 }
 
 export function openChats() {
@@ -304,8 +358,10 @@ async function syncDirectChats(epoch) {
       }
     },
     onError: (error) => {
-      console.error('Friend messages lost their live connection:', error);
-      toast(error.message || 'Friend messages lost their live connection.');
+      markDirectChannelUnavailable('messages', userId, epoch, error);
+    },
+    onConnected: () => {
+      markDirectChannelConnected('messages', epoch);
     },
   }).then((stop) => {
     if (epoch !== directChatEpoch) {
@@ -316,7 +372,7 @@ async function syncDirectChats(epoch) {
   }).catch((error) => {
     if (epoch !== directChatEpoch) return;
     console.error('Could not start live friend messages:', error);
-    toast(error.message || 'Live friend messages are unavailable.');
+    markDirectChannelUnavailable('messages', userId, epoch, error);
   });
   const requestsLive = watchFriendRequests(userId, {
     onChange: () => {
@@ -331,8 +387,10 @@ async function syncDirectChats(epoch) {
       });
     },
     onError: (error) => {
-      console.error('Friend requests lost their live connection:', error);
-      toast(error.message || 'Friend requests lost their live connection.');
+      markDirectChannelUnavailable('requests', userId, epoch, error);
+    },
+    onConnected: () => {
+      markDirectChannelConnected('requests', epoch);
     },
   }).then((stop) => {
     if (epoch !== directChatEpoch) {
@@ -343,7 +401,7 @@ async function syncDirectChats(epoch) {
   }).catch((error) => {
     if (epoch !== directChatEpoch) return;
     console.error('Could not start live friend requests:', error);
-    toast(error.message || 'Live friend requests are unavailable.');
+    markDirectChannelUnavailable('requests', userId, epoch, error);
   });
   await Promise.all([loadRequests, loadThreads, messagesLive, requestsLive]);
 }
@@ -430,6 +488,7 @@ function renderList() {
       <button class="icon-btn" id="cBack" aria-label="Back"><span class="ic">${ICON.back}</span></button>
       <h1>Messages</h1>
     </div>
+    ${connectionStatusHTML()}
     <div class="chat-tools">
       <label class="chat-search">
         <span class="ic">${SEARCH_SVG}</span>
@@ -623,6 +682,7 @@ function renderThread() {
       ${c.official || c.remoteUserId ? '' : `<button class="icon-btn" id="tInvite" aria-label="Invite to game"><span class="ic">${ICON.spade}</span></button>`}
       <button class="icon-btn" id="tMenu" aria-label="Chat options"><span class="ic">${ICON.more}</span></button>
     </div>
+    ${connectionStatusHTML()}
 
     <div class="thread-canvas">
       <div class="chat-wall" id="wall">${renderMessagesHTML(c)}</div>

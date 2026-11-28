@@ -5,7 +5,7 @@ import { applyTheme, renderHome, renderRank, renderShop, renderMore } from './sc
 import { startNiko, stopNiko } from './play.js';
 import { startSeq, stopSeq } from './playseq.js';
 import { sfx, unlock } from './sound.js';
-import { $, $$, sheetOpen, closeSheet } from './ui.js';
+import { $, $$, sheetOpen, closeSheet, toast } from './ui.js';
 import { isAccountGateActive, showAccountGate } from './account.js';
 
 const TABS = { home: renderHome, rank: renderRank, shop: renderShop, more: renderMore };
@@ -44,13 +44,6 @@ function start(game, opts) {
 }
 
 setRouter({ go, start });
-
-function hideStartupSplash() {
-  const splash = $('#startupSplash');
-  if (!splash) return;
-  splash.classList.add('done');
-  window.setTimeout(() => splash.remove(), 420);
-}
 
 function boot() {
   store.load();
@@ -99,14 +92,18 @@ function boot() {
     }).catch((error) => console.error('Could not register the app service worker:', error));
   }
 
-  $('#screen').innerHTML = '';
-  const accountReady = showAccountGate(() => {
+  const screen = $('#screen');
+  $('#app').classList.add('home-screen');
+  screen.inert = true;
+  renderHome(screen, { showWelcome: false });
+  screen.setAttribute('aria-busy', 'false');
+  void showAccountGate(() => {
     appReady = true;
+    screen.inert = false;
     go('home');
-  });
-  void accountReady.then(hideStartupSplash, (error) => {
-    hideStartupSplash();
+  }).catch((error) => {
     console.error('Could not finish app startup:', error);
+    toast(error.message || 'Could not finish app startup.');
   });
 }
 

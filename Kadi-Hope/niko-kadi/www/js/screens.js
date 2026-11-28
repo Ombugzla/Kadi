@@ -54,13 +54,13 @@ export function applyTheme() {
   const b = document.body;
   b.dataset.back = S.back;
   b.dataset.felt = S.felt;
-  b.dataset.mode = S.mode === 'dark' ? 'dark' : 'light';
-  document.documentElement.dataset.mode = b.dataset.mode;
+  b.dataset.mode = 'light';
+  document.documentElement.dataset.mode = 'light';
   b.dataset.theme = THEMES[S.theme] ? S.theme : 'parlour';
   b.classList.toggle('reduce-motion', !!S.reduceMotion);
   configure({ enabled: S.sound, volume: S.volume, haptics: S.haptics });
   const m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.content = S.mode === 'dark' ? '#101923' : '#c9dfdd';
+  if (m) m.content = '#c9dfdd';
 }
 
 const myAvatar = () => playerAvatar(store.get());
@@ -143,7 +143,7 @@ function recentHTML() {
 }
 
 // ------------------------------------------------------------------ home
-export function renderHome(root) {
+export function renderHome(root, { showWelcome = true } = {}) {
   const d = store.get();
   const today = new Date().toISOString().slice(0, 10);
   const ri = rankInfo(d.rp);
@@ -176,7 +176,7 @@ export function renderHome(root) {
     const m = store.get().history[+btn.dataset.i];
     if (m) startGame(m.g, { botId: m.botId, count: m.count, rules: m.rules || d.rules });
   }));
-  if (!d.welcomed) setTimeout(welcome, 250);
+  if (showWelcome && !d.welcomed) setTimeout(welcome, 250);
 }
 
 
@@ -352,7 +352,7 @@ export function renderMore(root) {
     <div class="group">Inbox</div>
     <div class="list">${item('mMsg', 'mail', 'Messages', 'Chat with friends and your assistant', um || '')}${item('mNote', 'bell', 'Notifications', 'Friend requests and rank updates', un || '')}</div>
     <div class="group">You</div>
-    <div class="list">${item('mEdit', 'user', 'Edit profile', 'Name and face')}${item('mLook', 'palette', 'Appearance', `${d.settings.mode === 'dark' ? 'Dark' : 'Light'} mode · ${THEMES[d.settings.theme][0]} theme`)}${item('mSet', 'gear', 'Settings', 'Sound, vibration, timer')}</div>
+    <div class="list">${item('mEdit', 'user', 'Edit profile', 'Name and face')}${item('mLook', 'palette', 'Appearance', `${THEMES[d.settings.theme][0]} theme`)}${item('mSet', 'gear', 'Settings', 'Sound, vibration, and motion')}</div>
     <div class="group">Help</div>
     <div class="list">${item('mHelp', 'info', 'How to play')}${item('mRP', 'star', 'How Rank Points work')}</div>
     <div class="group">About and policies</div>
@@ -485,13 +485,10 @@ export function showAppearance(done) {
   const d = store.get();
   const S = d.settings;
   const sh = sheet(`<h2>Appearance</h2>
-    <h3>Mode</h3>
-    <div class="seg" id="modeSeg"><button data-m="light" class="${S.mode !== 'dark' ? 'on' : ''}">Light</button><button data-m="dark" class="${S.mode === 'dark' ? 'on' : ''}">Dark</button></div>
     <h3>Theme</h3>
     <div class="themes" id="themes">${Object.entries(THEMES).map(([k, [n, acc, bg]]) => `<button data-t="${k}" class="${S.theme === k ? 'on' : ''}"><span class="sw" style="background:${bg};--c:${acc}"></span>${n}</button>`).join('')}</div>
     <p style="margin-top:10px">The table has its own colours in the Shop.</p>
     <div class="row"><button class="btn block" id="ok">Done</button></div>`, { onClose: done });
-  $$('#modeSeg button', sh.el).forEach((b) => (b.onclick = () => { S.mode = b.dataset.m; store.save(); applyTheme(); $$('#modeSeg button', sh.el).forEach((x) => x.classList.toggle('on', x === b)); }));
   $$('#themes button', sh.el).forEach((b) => (b.onclick = () => { S.theme = b.dataset.t; store.save(); applyTheme(); $$('#themes button', sh.el).forEach((x) => x.classList.toggle('on', x === b)); }));
   $('#ok', sh.el).onclick = () => closeSheet();
 }
@@ -505,7 +502,6 @@ export function showSettings() {
     <div class="toggle-row"><div class="grow"><b>Volume</b></div><input type="range" id="vol" min="0" max="100" value="${Math.round(S.volume * 100)}"></div>
     ${row('haptics', 'Vibration', 'Small buzzes when you play')}
     ${row('reduceMotion', 'Reduce motion', 'Cards snap instead of flying')}
-    ${row('timer', 'Turn timer', 'One minute a turn, three stars')}
     <div class="row"><button class="btn grey" id="sReset">Reset</button><button class="btn" id="sOk">Done</button></div>`);
   $$('.switch', sh.el).forEach((b) => (b.onclick = () => {
     const k = b.dataset.k;
